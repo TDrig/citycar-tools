@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CITY-CAR Kraftstoffkostenrechner</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; display: flex; justify-content: center; padding: 2rem 1rem; min-height: 100vh; }
+  .card { background: #fff; border-radius: 12px; border: 1px solid #e0e0e0; padding: 2rem; max-width: 480px; width: 100%; height: fit-content; }
+  .header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.75rem; }
+  .badge { background: #dbeafe; color: #1e40af; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; }
+  .title { font-size: 17px; font-weight: 600; color: #111; }
+  .field { margin-bottom: 1.1rem; }
+  .field label { display: block; font-size: 13px; color: #555; margin-bottom: 5px; }
+  .field select, .field input {
+    width: 100%; padding: 9px 12px; border: 1px solid #d0d0d0;
+    border-radius: 8px; font-size: 15px; color: #111;
+    background: #fff; outline: none;
+  }
+  .field select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+  .btn { width: 100%; padding: 12px; background: #1e40af; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 1rem; margin-bottom: 1rem; }
+  .btn:hover { background: #1e3a8a; }
+  .result-box { background: #f0f7ff; border-radius: 10px; padding: 1.1rem 1.25rem; }
+  .result-row { display: flex; align-items: baseline; justify-content: space-between; }
+  .result-label { font-size: 14px; color: #555; }
+  .result-value { font-size: 30px; font-weight: 700; color: #1e3a8a; }
+  .result-detail { font-size: 12px; color: #666; margin-top: 6px; }
+  .hint { font-size: 12px; color: #999; margin-top: 1rem; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <span class="badge">CITY-CAR</span>
+    <span class="title">Kraftstoffkostenrechner</span>
+  </div>
+
+  <div class="field">
+    <label for="sel-cat">Fahrzeugkategorie</label>
+    <select id="sel-cat">
+      <option value="6">Kleinwagen &mdash; 6 L/100 km</option>
+      <option value="7">Mittelklasse &mdash; 7 L/100 km</option>
+      <option value="10">Oberklasse &mdash; 10 L/100 km</option>
+      <option value="10">Transporter / Bus &mdash; 10 L/100 km</option>
+      <option value="12">3,5 t &mdash; 12 L/100 km</option>
+      <option value="18">7,5 t &mdash; 18 L/100 km</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="inp-km">Gefahrene Kilometer</label>
+    <input type="text" id="inp-km" placeholder="z. B. 350" />
+  </div>
+
+  <div class="field">
+    <label for="inp-price">Kraftstoffpreis (&#8364; / Liter)</label>
+    <input type="text" id="inp-price" placeholder="z. B. 1,89" />
+  </div>
+
+  <button class="btn" onclick="berechnen()">Berechnen</button>
+
+  <div class="result-box">
+    <div class="result-row">
+      <span class="result-label">Zu berechnender Betrag</span>
+      <span class="result-value" id="out-result">--</span>
+    </div>
+    <div class="result-detail" id="out-detail"></div>
+  </div>
+
+  <p class="hint">Berechnung: km / 100 x Verbrauch x Preis - 10 % Kundenvorteil (gemass CITY-CAR Tankregelung)</p>
+</div>
+
+<script>
+function berechnen() {
+  var verbrauch = parseFloat(document.getElementById('sel-cat').value);
+  var kmRaw = document.getElementById('inp-km').value.replace(',', '.');
+  var preisRaw = document.getElementById('inp-price').value.replace(',', '.');
+  var km = parseFloat(kmRaw);
+  var preis = parseFloat(preisRaw);
+
+  var resultEl = document.getElementById('out-result');
+  var detailEl = document.getElementById('out-detail');
+
+  if (isNaN(km) || isNaN(preis) || km <= 0 || preis <= 0) {
+    resultEl.textContent = 'Bitte Werte eingeben';
+    detailEl.textContent = '';
+    return;
+  }
+
+  var liter = (km / 100) * verbrauch;
+  var brutto = liter * preis;
+  var netto = brutto * 0.9;
+
+  resultEl.textContent = netto.toFixed(2) + ' EUR';
+  detailEl.textContent = liter.toFixed(2) + ' L x ' + preis.toFixed(2) + ' EUR/L = ' + brutto.toFixed(2) + ' EUR - 10% = ' + netto.toFixed(2) + ' EUR';
+}
+</script>
+</body>
+</html>
